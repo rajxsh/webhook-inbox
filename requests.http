@@ -1,0 +1,52 @@
+@host = http://localhost:8080
+@admin = dev-admin-123
+
+### Create inbox (returns slug + url)
+POST {{host}}/api/inboxes
+X-Admin-Token: {{admin}}
+Content-Type: application/json
+
+{ "name": "demo" }
+
+> {%
+// IntelliJ HTTP Client script: capture slug from JSON response
+const body = JSON.parse(response.body);
+client.global.set("slug", body.slug);
+client.global.set("inboxUrl", body.url);
+%}
+
+### Show captured variables (optional debug)
+GET {{host}}/api/inboxes/{{slug}}/events?limit=1
+X-Admin-Token: {{admin}}
+
+### Send webhook (POST) to /in/{slug}
+POST {{host}}/in/{{slug}}
+X-Event: sample
+Content-Type: application/json
+
+{"ok":true}
+
+### Send webhook (PUT with query)
+PUT {{host}}/in/{{slug}}?user=42
+Content-Type: text/plain
+
+hello world
+
+### List events (capture first eventId for replay)
+GET {{host}}/api/inboxes/{{slug}}/events?limit=50
+X-Admin-Token: {{admin}}
+
+> {%
+// capture the most recent event id for replay
+const arr = JSON.parse(response.body);
+if (Array.isArray(arr) && arr.length > 0) {
+  client.global.set("eventId", arr[0].id);
+}
+%}
+
+### Replay the most recent event to httpbin
+POST {{host}}/api/events/{{eventId}}/replay
+X-Admin-Token: {{admin}}
+Content-Type: application/json
+
+{ "targetUrl": "https://httpbin.org/post" }

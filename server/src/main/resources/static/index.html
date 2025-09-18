@@ -1,0 +1,15 @@
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>Webhook Inbox — Live Tail</title></head>
+<body style="font-family: ui-monospace,monospace; max-width: 900px; margin: 24px auto;">
+<h2>Live Tail</h2>
+<p>Enter your inbox slug and click Connect. Then send webhooks to <code>/in/{slug}</code>.</p>
+<form id="f">
+    <label>Slug: <input id="slug" value="demo" /></label>
+    <label style="margin-left:12px;">Token: <input id="token" value="dev-admin-123" /></label>
+    <button type="submit">Connect</button>
+</form>
+<pre id="log" style="background:#111;color:#0f0;padding:12px;min-height:320px;"></pre>
+<script src="/app.js"></script>
+</body>
+</html>
